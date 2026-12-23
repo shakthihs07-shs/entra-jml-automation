@@ -17,7 +17,7 @@ jobs:
         run: |
           Set-PSRepository PSGallery -InstallationPolicy Trusted
           Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -Force -SkipPublisherCheck
-          Install-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Users.Actions, Microsoft.Graph.Groups -RequiredVersion 2.42.0 -Scope CurrentUser
+          foreach ($m in 'Authentication', 'Users', 'Users.Actions', 'Groups') { Install-Module "Microsoft.Graph.$m" -RequiredVersion 2.42.0 -Scope CurrentUser }
       - name: Test
         run: |
           Import-Module Pester -MinimumVersion 5.0
