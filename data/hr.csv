@@ -1,0 +1,10 @@
+EmployeeId,FirstName,LastName,Department,JobTitle,Role,Status
+E1001,Anna,Becker,Finance,Accountant,Finance,Active
+E1002,Jonas,Weber,IT,Service Desk Technician,ServiceDesk,Active
+E1003,Mira,Schulz,IT,System Administrator,SystemAdmin,Active
+E1004,Tobias,Krüger,Sales,Account Manager,Sales,Leaver
+E1005,Elif,Yilmaz,Human Resources,HR Generalist,HumanResources,Active
+E1006,Lukas,Hoffmann,Finance,Controller,Finance,Leaver
+E1007,Sofia,Wagner,Sales,Sales Representative,Sales,Active
+E1008,Jürgen,Weiß,IT,Service Desk Technician,ServiceDesk,Active
+E1009,Anna,Becker,Sales,Sales Representative,Sales,Active

@@ -1,0 +1,23 @@
+{
+  "groups": [
+    { "id": "g1", "name": "SG-AllStaff", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g2", "name": "SG-ServiceDesk-Tools", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g3", "name": "SG-VPN", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g4", "name": "SG-Server-Admins", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g5", "name": "SG-Finance-ERP", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g6", "name": "SG-Sales-CRM", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g7", "name": "SG-HR-Records", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g8", "name": "SG-Football-Club", "dynamic": false, "mailEnabled": false, "roleAssignable": false, "onPremises": false },
+    { "id": "g9", "name": "DL-Sales-News", "dynamic": false, "mailEnabled": true, "roleAssignable": false, "onPremises": false }
+  ],
+  "users": [
+    { "id": "u1", "upn": "anna.becker@nordlicht.example", "displayName": "Anna Becker", "employeeId": "E1001", "enabled": true, "department": "Finance", "jobTitle": "Accountant", "groups": ["SG-AllStaff", "SG-Finance-ERP"], "groupIds": [], "directoryRoles": [] },
+    { "id": "u3", "upn": "mira.schulz@nordlicht.example", "displayName": "Mira Schulz", "employeeId": "E1003", "enabled": true, "department": "IT", "jobTitle": "Service Desk Technician", "groups": ["SG-AllStaff", "SG-ServiceDesk-Tools", "SG-VPN", "SG-Football-Club"], "groupIds": [], "directoryRoles": [] },
+    { "id": "u4", "upn": "tobias.krueger@nordlicht.example", "displayName": "Tobias Krueger", "employeeId": "E1004", "enabled": true, "department": "Sales", "jobTitle": "Account Manager", "groups": ["SG-AllStaff", "SG-Sales-CRM", "SG-VPN", "DL-Sales-News"], "groupIds": [], "directoryRoles": [] },
+    { "id": "u5", "upn": "elif.yilmaz@nordlicht.example", "displayName": "Elif Yilmaz", "employeeId": "E1005", "enabled": true, "department": "Human Resources", "jobTitle": "HR Generalist", "groups": ["SG-AllStaff", "SG-HR-Records", "SG-Finance-ERP"], "groupIds": [], "directoryRoles": [] },
+    { "id": "u6", "upn": "lukas.hoffmann@nordlicht.example", "displayName": "Lukas Hoffmann", "employeeId": "E1006", "enabled": false, "department": "Finance", "jobTitle": "Controller", "groups": ["SG-Finance-ERP"], "groupIds": [], "directoryRoles": [] },
+    { "id": "u7", "upn": "sofia.wagner@nordlicht.example", "displayName": "Sofia Wagner", "employeeId": "E1007", "enabled": false, "department": "Sales", "jobTitle": "Sales Representative", "groups": [], "groupIds": [], "directoryRoles": [] },
+    { "id": "u90", "upn": "breakglass01@nordlicht.example", "displayName": "Break Glass 01", "employeeId": null, "enabled": true, "department": "", "jobTitle": "", "groups": [], "groupIds": [], "directoryRoles": ["Global Administrator"] },
+    { "id": "u91", "upn": "svc.scanner@nordlicht.example", "displayName": "Scanner Service", "employeeId": null, "enabled": true, "department": "", "jobTitle": "", "groups": ["SG-Server-Admins"], "groupIds": [], "directoryRoles": [] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "domain": "nordlicht.example",
+  "protectedAccounts": ["breakglass01"],
+  "roles": {
+    "ServiceDesk": ["SG-AllStaff", "SG-ServiceDesk-Tools", "SG-VPN"],
+    "SystemAdmin": ["SG-AllStaff", "SG-Server-Admins", "SG-VPN"],
+    "Finance": ["SG-AllStaff", "SG-Finance-ERP"],
+    "Sales": ["SG-AllStaff", "SG-Sales-CRM"],
+    "HumanResources": ["SG-AllStaff", "SG-HR-Records"]
+  }
+}
