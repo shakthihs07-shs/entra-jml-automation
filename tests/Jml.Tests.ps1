@@ -196,6 +196,13 @@ Describe 'Entry script' {
         Join-Path $out 'access-review.md' | Should -Exist
         (Get-Content (Join-Path $out 'audit.jsonl') -Raw) | Should -Not -Match '"mode":"Apply"'
     }
+    It 'runs when started with -File and no paths' {
+        # Windows PowerShell 5.1 has no $PSScriptRoot in parameter defaults under -File.
+        Copy-Item (Join-Path $Root 'Invoke-Jml.ps1'), (Join-Path $Root 'src'), (Join-Path $Root 'config'), (Join-Path $Root 'data') -Destination (New-Item -ItemType Directory (Join-Path $TestDrive 'copy')) -Recurse
+        & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $TestDrive 'copy\Invoke-Jml.ps1') | Out-Null
+        $LASTEXITCODE | Should -Be 0
+        Join-Path $TestDrive 'copy\output\access-review.md' | Should -Exist
+    }
     It 'refuses -Apply without -Live' {
         { & (Join-Path $Root 'Invoke-Jml.ps1') -Apply } | Should -Throw -ExpectedMessage '*-Live*'
     }

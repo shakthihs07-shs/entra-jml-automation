@@ -11,15 +11,20 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$HrPath = (Join-Path $PSScriptRoot 'data\hr.csv'),
-    [string]$RolesPath = (Join-Path $PSScriptRoot 'config\roles.json'),
-    [string]$SnapshotPath = (Join-Path $PSScriptRoot 'data\directory.json'),
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot 'output'),
+    [string]$HrPath,
+    [string]$RolesPath,
+    [string]$SnapshotPath,
+    [string]$OutputDirectory,
     [string]$Domain,
     [switch]$Live,
     [switch]$Apply
 )
 $ErrorActionPreference = 'Stop'
+# Not in param(): Windows PowerShell 5.1 has no $PSScriptRoot there under -File.
+if (-not $HrPath) { $HrPath = Join-Path $PSScriptRoot 'data\hr.csv' }
+if (-not $RolesPath) { $RolesPath = Join-Path $PSScriptRoot 'config\roles.json' }
+if (-not $SnapshotPath) { $SnapshotPath = Join-Path $PSScriptRoot 'data\directory.json' }
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot 'output' }
 if ($Apply -and -not $Live) { throw '-Apply needs -Live: a snapshot file cannot be changed.' }
 if ($Live -and -not $Domain) { throw '-Live needs -Domain (a verified domain of the tenant).' }
 

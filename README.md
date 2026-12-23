@@ -9,7 +9,7 @@ PowerShell and the Microsoft Graph SDK. An HR CSV drives account creation, role-
 | | Status |
 |---|---|
 | Offline dry run on the sample data | Run |
-| Pester tests (30), every Graph call mocked | Run, passing |
+| Pester tests (31), every Graph call mocked | Run, passing |
 | Graph cmdlet and parameter names | Checked by mocking the real cmdlets of Microsoft.Graph 2.42.0 |
 | **Any run against a real Entra tenant** (`-Live`, with or without `-Apply`) | **Not run** |
 | Sign-in, admin consent, permission scopes, Graph throttling, replication delay after creating a user | **Not verified** |
