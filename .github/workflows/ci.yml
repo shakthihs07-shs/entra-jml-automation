@@ -12,7 +12,7 @@ jobs:
       run:
         shell: powershell
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Install test dependencies
         run: |
           Set-PSRepository PSGallery -InstallationPolicy Trusted
