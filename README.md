@@ -1,5 +1,13 @@
 # Joiner-mover-leaver automation for Microsoft Entra ID
 
+[![CI](https://github.com/shakthihs07-shs/entra-jml-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/shakthihs07-shs/entra-jml-automation/actions/workflows/ci.yml)
+
+**[Sample access review](docs/sample-access-review.md)** · **[Live test result](docs/live-access-review.md)** · **[Portfolio](https://shakthihs07-shs.github.io/)**
+
+<img src="docs/preview.png" alt="Sample dry run for a leaver: disable account, revoke sessions and remove 3 access groups are planned; the mail group needs a person" width="560">
+
+*Summary of real output from the tool, on fictional sample data.*
+
 PowerShell and the Microsoft Graph SDK. An HR CSV drives account creation, role-based group changes and offboarding, writes an audit log and produces an access review mapped to ISO/IEC 27001:2022 A.5.15 to A.5.18.
 
 **All people, the company and the domain (`nordlicht.example`) are fictional.**
