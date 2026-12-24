@@ -37,7 +37,7 @@ if ($Live) {
     Import-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Users.Actions, Microsoft.Graph.Groups
     $scopes = @('User.Read.All', 'GroupMember.Read.All', 'Group.Read.All', 'RoleManagement.Read.Directory')
     if ($Apply) { $scopes += 'User.ReadWrite.All', 'User.EnableDisableAccount.All', 'User.RevokeSessions.All', 'GroupMember.ReadWrite.All' }
-    Connect-MgGraph -Scopes $scopes -NoWelcome
+    Connect-MgGraph -TenantId $Domain -Scopes $scopes -NoWelcome
     $context = Get-MgContext
     $operator = $context.Account
     $source = "Microsoft Graph, tenant $($context.TenantId)"

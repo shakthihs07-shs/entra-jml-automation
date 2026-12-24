@@ -207,3 +207,45 @@ Describe 'Entry script' {
         { & (Join-Path $Root 'Invoke-Jml.ps1') -Apply } | Should -Throw -ExpectedMessage '*-Live*'
     }
 }
+
+Describe 'Live runs' {
+    BeforeEach {
+        Mock Connect-MgGraph {}
+        Mock Get-MgContext { [pscustomobject]@{ Account = 'admin'; TenantId = 't' } }
+        Mock New-MgGroup { [pscustomobject]@{ Id = "id-$DisplayName" } }
+        Mock New-MgUser { [pscustomobject]@{ Id = "id-$UserPrincipalName" } }
+        Mock New-MgGroupMember {}
+        $script:Seed = Join-Path $Root 'Initialize-TestTenant.ps1'
+        $script:Empty = [pscustomobject]@{ groups = @(); users = @([pscustomobject]@{ id = 'a'; upn = 'admin@x.onmicrosoft.com'; groups = @() }) }
+    }
+    It 'signs in to the tenant of -Domain, not to whichever one the browser picks' {
+        Mock Get-GraphState { Get-State }
+        & (Join-Path $Root 'Invoke-Jml.ps1') -Live -Domain 'x.onmicrosoft.com' -OutputDirectory (Join-Path $TestDrive 'live') 6>$null | Out-Null
+        Should -Invoke Connect-MgGraph -Times 1 -Exactly -ParameterFilter { $TenantId -eq 'x.onmicrosoft.com' -and $Scopes -notcontains 'User.ReadWrite.All' }
+    }
+    It 'seeds nothing and asks for no write scope without -Apply' {
+        Mock Get-GraphState { $Empty }
+        & $Seed -Domain 'x.onmicrosoft.com' 6>$null
+        Should -Invoke Connect-MgGraph -Times 1 -Exactly -ParameterFilter { $TenantId -eq 'x.onmicrosoft.com' -and -not ($Scopes -like '*ReadWrite*') }
+        foreach ($cmd in 'New-MgGroup', 'New-MgUser', 'New-MgGroupMember') { Should -Invoke $cmd -Times 0 -Exactly }
+    }
+    It 'seeds groups, accounts and memberships with -Apply' {
+        Mock Get-GraphState { $Empty }
+        & $Seed -Domain 'x.onmicrosoft.com' -Apply 6>$null
+        Should -Invoke New-MgGroup -Times 8 -Exactly
+        Should -Invoke New-MgUser -Times 8 -Exactly
+        Should -Invoke New-MgUser -Times 1 -Exactly -ParameterFilter { $UserPrincipalName -eq 'lukas.hoffmann@x.onmicrosoft.com' -and $EmployeeId -eq 'E1006' -and -not $AccountEnabled }
+        Should -Invoke New-MgGroupMember -Times 14 -Exactly
+        Should -Invoke New-MgGroupMember -Times 1 -Exactly -ParameterFilter { $GroupId -eq 'id-SG-Finance-ERP' -and $DirectoryObjectId -eq 'id-elif.yilmaz@x.onmicrosoft.com' }
+    }
+    It 'creates nothing on a second run' {
+        Mock Get-GraphState { $s = Get-State; foreach ($u in $s.users) { $u.upn = $u.upn -replace 'nordlicht.example', 'x.onmicrosoft.com' }; $s }
+        & $Seed -Domain 'x.onmicrosoft.com' -Apply 6>$null
+        foreach ($cmd in 'New-MgGroup', 'New-MgUser', 'New-MgGroupMember') { Should -Invoke $cmd -Times 0 -Exactly }
+    }
+    It 'refuses a tenant that already has real people in it' {
+        Mock Get-GraphState { [pscustomobject]@{ groups = @(); users = @(1..6 | ForEach-Object { [pscustomobject]@{ id = "$_"; upn = "p$_@x.onmicrosoft.com"; groups = @() } }) } }
+        { & $Seed -Domain 'x.onmicrosoft.com' -Apply 6>$null } | Should -Throw -ExpectedMessage '*does not look like an empty test tenant*'
+        Should -Invoke New-MgGroup -Times 0 -Exactly
+    }
+}

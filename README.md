@@ -9,13 +9,14 @@ PowerShell and the Microsoft Graph SDK. An HR CSV drives account creation, role-
 | | Status |
 |---|---|
 | Offline dry run on the sample data | Run |
-| Pester tests (31), every Graph call mocked | Run, passing |
+| Pester tests (36), every Graph call mocked | Run, passing |
 | Graph cmdlet and parameter names | Checked by mocking the real cmdlets of Microsoft.Graph 2.42.0 |
-| **Any run against a real Entra tenant** (`-Live`, with or without `-Apply`) | **Not run** |
-| Sign-in, admin consent, permission scopes, Graph throttling, replication delay after creating a user | **Not verified** |
+| **Live run on a real Entra tenant** (free test tenant, fictional people, Windows PowerShell 5.1) | **Run on 24 December 2026: 22 of 22 changes succeeded** ([report](docs/live-access-review.md)) |
+| Sign-in, consent, permission scopes, adding a new account to groups straight after creating it | Worked in that run |
+| Large directories, Graph throttling, a failure partway through a live run, mail-enabled groups | **Not tested live** |
 | PowerShell 7 | Not run (developed and tested on Windows PowerShell 5.1) |
 
-Mocked tests show what the code asks Graph to do. They do not show that Entra accepts it.
+One run on a small test tenant shows that Entra accepts these calls. It is not a production deployment.
 
 ## Try it (no tenant, no Graph modules)
 
@@ -48,7 +49,7 @@ The sample data contains these cases:
 - Protected accounts (break-glass) are never changed.
 - If an action fails, the rest of that person's actions are skipped (`NotRun`), other people continue, and the exit code is 1. Run again after fixing the cause.
 
-## Running against a test tenant (untested)
+## Running against a test tenant
 
 Use a test tenant only. You need:
 
@@ -56,9 +57,13 @@ Use a test tenant only. You need:
 Install-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Users.Actions, Microsoft.Graph.Groups -Scope CurrentUser
 ```
 
-1. Create the security groups named in `config/roles.json` (assigned membership).
-2. Set `employeeId` on any existing account that the HR file should manage.
-3. Dry run first, read the report, then apply:
+1. Fill the empty tenant with the fictional groups and accounts of `data/directory.json`. Dry run first, then add `-Apply`. The script stops if the tenant holds more than five other accounts, and it leaves out the mail-enabled group.
+
+```powershell
+.\Initialize-TestTenant.ps1 -Domain yourtenant.onmicrosoft.com
+```
+
+2. Run the joiner-mover-leaver script. Dry run first, read the report, then apply:
 
 ```powershell
 .\Invoke-Jml.ps1 -Live -Domain yourtenant.onmicrosoft.com
@@ -68,12 +73,14 @@ Install-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.
 .\Invoke-Jml.ps1 -Live -Domain yourtenant.onmicrosoft.com -Apply
 ```
 
-Delegated scopes requested: `User.Read.All`, `GroupMember.Read.All`, `Group.Read.All`, `RoleManagement.Read.Directory`; `-Apply` adds `User.ReadWrite.All`, `User.EnableDisableAccount.All`, `User.RevokeSessions.All`, `GroupMember.ReadWrite.All`. The signed-in admin also needs a suitable Entra role (User Administrator for ordinary users).
+Delegated scopes requested: `User.Read.All`, `GroupMember.Read.All`, `Group.Read.All`, `RoleManagement.Read.Directory`; `-Apply` adds `User.ReadWrite.All`, `User.EnableDisableAccount.All`, `User.RevokeSessions.All`, `GroupMember.ReadWrite.All`. The signed-in admin also needs a suitable Entra role (User Administrator for ordinary users). The seed script with `-Apply` asks for `User.ReadWrite.All` and `Group.ReadWrite.All` on top of the read scopes. Both scripts sign in to the tenant of `-Domain` only.
+
+On Windows, Microsoft Graph PowerShell signs in through a Windows account window, not the browser. Run the scripts in a normal PowerShell window and finish the sign-in within about two minutes.
 
 ### Getting a tenant (checked December 2026, check again before relying on it)
 
-- The script uses users, assigned security groups, disable and session revoke. As far as I know these need no P1 or P2 licence.
-- Microsoft states that [only paid customers can create a new workforce tenant](https://learn.microsoft.com/en-us/entra/fundamentals/create-new-tenant) from the Entra admin center, and points others to an [Azure free account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account), which asks for a payment card. That the account comes with a free Entra tenant was not confirmed from that page.
+- The script uses users, assigned security groups, disable and session revoke. The live run needed no P1 or P2 licence.
+- Microsoft states that [only paid customers can create a new workforce tenant](https://learn.microsoft.com/en-us/entra/fundamentals/create-new-tenant) from the Entra admin center, and points others to an [Azure free account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account), which asks for a payment card. The page does not say that the account comes with a free Entra tenant. The live run used the "Default Directory" of a personal Microsoft account, on Entra ID Free.
 - The [Microsoft 365 developer sandbox](https://learn.microsoft.com/en-us/office/developer-program/microsoft-365-developer-program-faq) is limited to eligible members such as Visual Studio Professional or Enterprise subscribers.
 
 ## Limits
@@ -102,6 +109,7 @@ The tests also need the four Graph modules above, so that mocks are checked agai
 | Path | Content |
 |---|---|
 | `Invoke-Jml.ps1` | Entry point; dry run unless `-Apply` |
+| `Initialize-TestTenant.ps1` | Fills an empty test tenant with the fictional data; dry run unless `-Apply` |
 | `src/Jml.psm1` | Validation, planning, execution, audit log, access review |
 | `config/roles.json` | Role to group matrix, protected accounts |
 | `data/` | Fictional HR export and directory snapshot |
